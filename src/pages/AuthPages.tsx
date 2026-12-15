@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Lock, User, Hash, Phone, ArrowRight, CheckCircle2, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { firebaseProjectId } from '../firebase/config';
 import type { AppRoute } from '../types/marketplace';
 
 interface AuthPageProps {
@@ -10,12 +11,16 @@ interface AuthPageProps {
 
 function formatAuthError(err: unknown, fallback: string): string {
   const msg = err instanceof Error ? err.message : fallback;
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
   if (msg.includes('unauthorized-domain')) {
-    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-    return `Domain not authorized for Google Sign-In (${host}). Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with Email & Password.`;
+    return `This domain (${host}) is not authorized for Google Sign-In yet. In Firebase Console for project "${firebaseProjectId}", go to Authentication → Settings → Authorized domains and add "${host}".`;
   }
   if (msg.includes('operation-not-allowed')) {
-    return 'This sign-in method is currently disabled in Firebase Console → Authentication → Sign-in method.';
+    return `This sign-in method is disabled in Firebase Console for project "${firebaseProjectId}". Enable it under Authentication → Sign-in method.`;
+  }
+  if (msg.includes('requests-from-referer') || msg.includes('API_KEY_HTTP_REFERRER_BLOCKED')) {
+    return `Your Firebase Web API key blocks requests from "${host}". Allow "${host}/*" in Google Cloud Console → APIs & Services → Credentials.`;
   }
   if (msg.includes('popup-blocked')) {
     return 'Your browser blocked the Google sign-in popup. Please allow popups for this site or use Email & Password.';
