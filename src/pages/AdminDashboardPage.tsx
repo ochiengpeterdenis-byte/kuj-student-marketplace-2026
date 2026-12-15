@@ -18,6 +18,7 @@ import {
   fetchAdminOverview,
   formatTimestamp,
   formatUGX,
+  sendVerificationEmailToCurrentUser,
   updateOrderFields,
   updateProductStatus,
   updateStudentRole,
@@ -40,6 +41,7 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [verificationMsg, setVerificationMsg] = useState<string | null>(null);
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
 
   const loadData = useCallback(async () => {
@@ -158,6 +160,34 @@ export function AdminDashboardPage({ onNavigate }: AdminDashboardPageProps) {
               <span>Refresh Data</span>
             </button>
           </section>
+
+          {user && !user.emailVerified && profile?.role !== 'admin' && (
+            <div className="glass-panel rounded-2xl p-4 border border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-amber-100">
+              <span>
+                Verify your email address ({user.email}) so Firestore Admin permissions unlock on Email/Password login, then refresh.
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await sendVerificationEmailToCurrentUser();
+                    setVerificationMsg(`Verification email sent to ${user.email}. Click the link in your inbox, then sign out and back in.`);
+                  } catch (err) {
+                    setVerificationMsg(err instanceof Error ? err.message : 'Unable to send verification email.');
+                  }
+                }}
+                className="btn-gold-glass rounded-xl px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Send Verification Email
+              </button>
+            </div>
+          )}
+
+          {verificationMsg && (
+            <div className="glass-panel rounded-2xl p-4 border border-emerald-400/35 text-sm text-emerald-200">
+              {verificationMsg}
+            </div>
+          )}
 
           {error && (
             <div className="glass-panel rounded-2xl p-4 border border-red-400/35 text-sm text-red-200">

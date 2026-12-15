@@ -14,10 +14,10 @@ function formatAuthError(err: unknown, fallback: string): string {
   const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
 
   if (msg.includes('unauthorized-domain')) {
-    return `This domain (${host}) is not authorized for Google Sign-In yet. In Firebase Console for project "${firebaseProjectId}", go to Authentication → Settings → Authorized domains and add "${host}".`;
+    return `Google Sign-In is not authorized for "${host}" on project "${firebaseProjectId}". Sign in or create an account with Email & Password above (works on any domain), or add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
   }
   if (msg.includes('operation-not-allowed')) {
-    return `This sign-in method is disabled in Firebase Console for project "${firebaseProjectId}". Enable it under Authentication → Sign-in method.`;
+    return `Email/Password sign-in is currently disabled on project "${firebaseProjectId}". In Firebase Console → Authentication → Sign-in method, click Email/Password → Enable → Save.`;
   }
   if (msg.includes('requests-from-referer') || msg.includes('API_KEY_HTTP_REFERRER_BLOCKED')) {
     return `Your Firebase Web API key blocks requests from "${host}". Allow "${host}/*" in Google Cloud Console → APIs & Services → Credentials.`;
@@ -105,7 +105,10 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
         (created.email || '').toLowerCase() === 'www.ochiengdenis@gmail.com'
           ? 'admin-dashboard'
           : 'buyer-dashboard';
-      setFeedback({ type: 'success', text: 'Account created! Redirecting to your dashboard...' });
+      setFeedback({
+        type: 'success',
+        text: 'Account created! A verification email was sent if enabled. Redirecting to your dashboard...',
+      });
       setTimeout(() => onNavigate(targetRoute), 600);
     } catch (err) {
       setFeedback({ type: 'error', text: formatAuthError(err, 'Registration failed.') });
@@ -235,12 +238,12 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
               </h2>
               <p className="text-sm text-emerald-100/70 mt-1">
                 {mode === 'login'
-                  ? 'Sign in to access your buyer and seller dashboards.'
-                  : 'Register with your Kampala University student details.'}
+                  ? 'Sign in with your Email & Password to access your dashboards.'
+                  : 'Register with your email and Kampala University student details.'}
               </p>
             </div>
             <span className="text-xs text-emerald-200/70 font-mono-tabular">
-              {mode === 'login' ? 'AUTH' : 'JOIN'}
+              {mode === 'login' ? 'EMAIL LOGIN' : 'REGISTER'}
             </span>
           </div>
 
@@ -527,6 +530,10 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
                 </svg>
                 <span>Continue with Google</span>
               </button>
+
+              <p className="text-center text-xs text-emerald-100/55">
+                On Vercel or external hosts, Email &amp; Password works across all domains once enabled in Firebase Console.
+              </p>
 
               <p className="text-center text-sm text-emerald-100/75">
                 {mode === 'login' ? (

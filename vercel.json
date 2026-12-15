@@ -1,8 +1,9 @@
 {
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/((?!assets/|__/).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": "https://ais-pre-zdkjnibzql7qpgrhazxmws-467938106794.europe-west2.run.app/$1",
+      "permanent": false
     }
   ]
 }

@@ -3,6 +3,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   sendPasswordResetEmail,
+  sendEmailVerification,
   updateProfile,
   signOut,
   type User,
@@ -143,6 +144,12 @@ export async function registerStudent(params: {
     handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
   }
 
+  try {
+    await sendEmailVerification(user);
+  } catch {
+    // Non-blocking verification email
+  }
+
   return user;
 }
 
@@ -196,6 +203,13 @@ export async function loginWithGoogle(): Promise<User> {
 
 export async function sendPasswordReset(email: string): Promise<void> {
   await sendPasswordResetEmail(auth, email);
+}
+
+export async function sendVerificationEmailToCurrentUser(): Promise<void> {
+  if (!auth.currentUser) {
+    throw new Error('Please sign in first.');
+  }
+  await sendEmailVerification(auth.currentUser);
 }
 
 export async function updateStudentProfile(
