@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="ku-checkout-page">
+
+    <!-- HEADER -->
+    <header class="checkout-header">
+
+        <div class="checkout-brand">
+            <img src="./images/ku-logo.webp"
+                 alt="Kampala University Logo"
+                 class="checkout-logo">
+
+            <div>
+                <h2>Kampala University</h2>
+                <p>Jinja Student Marketplace</p>
+            </div>
+        </div>
+
+        <nav class="checkout-navigation">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">My Cart</a>
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="checkout-main">
+
+        <div class="checkout-heading">
+            <span class="checkout-eyebrow">KUJ DIGITAL MARKETPLACE</span>
+            <h1>Complete Your Order</h1>
+            <p>Just a few details before your purchase is confirmed.</p>
+        </div>
+
+        <!-- BENTO GRID -->
+        <div class="checkout-bento-grid">
+
+            <!-- CUSTOMER DETAILS -->
+            <section class="checkout-card customer-card">
+
+                <div class="checkout-card-heading">
+                    <div class="checkout-icon">👤</div>
+                    <div>
+                        <h2>Customer Details</h2>
+                        <p>Your personal information</p>
+                    </div>
+                </div>
+
+                <label for="buyerName">Full Name</label>
+                <input type="text"
+                       id="buyerName"
+                       placeholder="Enter your full name"
+                       autocomplete="name"
+                       required>
+
+                <label for="buyerPhone">Phone Number</label>
+                <input type="tel"
+                       id="buyerPhone"
+                       placeholder="Enter your phone number"
+                       autocomplete="tel"
+                       required>
+
+            </section>
+
+            <!-- DELIVERY DETAILS -->
+            <section class="checkout-card delivery-card">
+
+                <div class="checkout-card-heading">
+                    <div class="checkout-icon">📍</div>
+                    <div>
+                        <h2>Delivery Information</h2>
+                        <p>Where should the order go?</p>
+                    </div>
+                </div>
+
+                <label for="deliveryLocation">
+                    Delivery / Collection Location
+                </label>
+
+                <input type="text"
+                       id="deliveryLocation"
+                       placeholder="Enter your preferred location"
+                       required>
+
+                <div class="checkout-info">
+                    <span>ℹ️</span>
+                    <p>Provide a clear location to help coordinate your collection or delivery with the seller.</p>
+                </div>
+
+            </section>
+
+            <!-- PAYMENT METHOD -->
+            <section class="checkout-card payment-card">
+
+                <div class="checkout-card-heading">
+                    <div class="checkout-icon">💳</div>
+                    <div>
+                        <h2>Payment Method</h2>
+                        <p>Choose how you intend to pay</p>
+                    </div>
+                </div>
+
+                <label for="paymentMethod">Select Payment Method</label>
+
+                <select id="paymentMethod" required>
+                    <option value="">Choose payment method</option>
+                    <option value="Cash">Cash on Collection</option>
+                    <option value="Mobile Money">Mobile Money</option>
+                </select>
+
+                <div class="checkout-payment-note">
+                    <span>🔐</span>
+                    <p>Select your preferred payment method. Payment confirmation arrangements will depend on the selected method.</p>
+                </div>
+
+            </section>
+
+            <!-- ORDER SUMMARY -->
+            <section class="checkout-card summary-card">
+
+                <div class="checkout-card-heading">
+                    <div class="checkout-icon">🛒</div>
+                    <div>
+                        <h2>Order Summary</h2>
+                        <p>Review your selected products</p>
+                    </div>
+                </div>
+
+                <div id="checkoutSummary" class="checkout-summary-content">
+                    <p>Loading your order summary...</p>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- ACTION AREA -->
+        <section class="checkout-action-area">
+
+            <div class="checkout-action-text">
+                <h3>Almost there!</h3>
+                <p>Review your details before placing your order.</p>
+            </div>
+
+            <div class="checkout-action-buttons">
+
+                <a href="cart.html" class="checkout-back-button">
+                    <span>←</span> Return to Cart
+                </a>
+
+                <button type="submit"
+                        form="checkoutForm"
+                        class="checkout-place-button">
+                    Place Order <span>→</span>
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- CHECKOUT FORM -->
+        <form id="checkoutForm" class="checkout-form-wrapper">
+
+            <p id="checkoutMessage"
+               class="checkout-message"
+               role="status"></p>
+
+        </form>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="checkout-footer">
+        <h3>Kampala University Jinja Student Marketplace</h3>
+        <p>&copy; 2026 KUJ Marketplace. Connecting students through digital commerce.</p>
+    </footer>
+
+    <script type="module" src="order.js"></script>
+
+</body>
+</html>

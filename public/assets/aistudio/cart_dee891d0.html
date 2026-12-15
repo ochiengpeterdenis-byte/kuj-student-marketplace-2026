@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="ku-cart-page">
+
+    <!-- KU HEADER -->
+    <header class="cart-header">
+
+        <div class="cart-brand">
+            <img src="./images/ku-logo.webp"
+                 alt="Kampala University Logo"
+                 class="cart-ku-logo">
+
+            <div class="cart-brand-text">
+                <h2>Kampala University</h2>
+                <p>Jinja Student Marketplace</p>
+            </div>
+        </div>
+
+        <!-- TOP NAVIGATION -->
+        <nav class="cart-navigation">
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="sell-product.html">Sell Product</a>
+            <a href="login.html">Login</a>
+        </nav>
+
+    </header>
+
+    <!-- CART MAIN CONTENT -->
+    <main class="cart-main">
+
+        <div class="cart-heading">
+            <span class="cart-eyebrow">KUJ ONLINE SHOPPING</span>
+            <h1>My Shopping Cart</h1>
+            <p>Review your selected products before proceeding to checkout.</p>
+        </div>
+
+        <div class="cart-layout">
+
+            <!-- CART ITEMS -->
+            <section class="cart-products-panel">
+
+                <div class="cart-panel-heading">
+                    <h2>Shopping Items</h2>
+                    <span class="cart-bag-icon">🛍️</span>
+                </div>
+
+                <div id="cartItems" class="cart-items-area">
+                    <p class="cart-empty-message">
+                        Your cart is currently empty.
+                    </p>
+                </div>
+
+                <a href="products.html" class="cart-continue-button">
+                    <span>←</span> Continue Shopping
+                </a>
+
+            </section>
+
+            <!-- ORDER SUMMARY -->
+            <aside class="cart-summary-panel">
+
+                <h2>Order Summary</h2>
+
+                <div class="cart-summary-line">
+                    <span>Subtotal</span>
+                    <strong>UGX <span id="cartTotal">0</span></strong>
+                </div>
+
+                <div class="cart-summary-divider"></div>
+
+                <div class="cart-total-line">
+                    <span>Total Amount</span>
+                    <strong>UGX <span id="cartTotalSummary">0</span></strong>
+                </div>
+
+                <button type="button"
+                        class="cart-checkout-button"
+                        id="checkoutButton">
+                    Proceed to Checkout
+                    <span>→</span>
+                </button>
+
+                <p class="cart-secure-note">
+                    🔒 Review your order before completing your purchase.
+                </p>
+
+                <p id="cartMessage" class="cart-message" role="status"></p>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="cart-footer">
+        <p>&copy; 2026 Kampala University Jinja Student Marketplace</p>
+        <p>Connecting Kampala University students through digital commerce.</p>
+    </footer>
+
+    <script type="module" src="cart.js"></script>
+
+</body>
+</html>
+

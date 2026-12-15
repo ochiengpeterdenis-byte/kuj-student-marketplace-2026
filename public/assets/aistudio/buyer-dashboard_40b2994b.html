@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    
+<header class="buyer-header">
+    <div class="buyer-brand">
+        <img src="./images/ku-logo.webp"
+             alt="Kampala University Logo"
+             class="buyer-ku-logo">
+
+        <div class="buyer-brand-text">
+            <h2>Kampala University</h2>
+            <p>Jinja Student Marketplace</p>
+        </div>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">My Cart</a>
+        <a href="orders.html">My Orders</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+</header>
+
+<main class="dashboard buyer-dashboard">
+
+    <div class="buyer-dashboard-heading">
+        <h2>Buyer Dashboard</h2>
+        <p>Welcome to your student marketplace account.</p>
+    </div>
+
+    <section class="dashboard-card">
+        <h3>My Account</h3>
+        <p id="buyerName">Loading student information...</p>
+        <p id="buyerEmail"></p>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>Shopping Activities</h3>
+        <p>Browse products and discover items from other students.</p>
+        <a href="products.html" class="btn dashboard-action">
+            Browse Products <span>→</span>
+        </a>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>My Orders</h3>
+        <p>View and track your purchases.</p>
+        <a href="orders.html" class="btn dashboard-action">
+            View Orders <span>→</span>
+        </a>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>Shopping Cart</h3>
+        <p>Review products you intend to purchase.</p>
+        <a href="cart.html" class="btn dashboard-action">
+            Open Cart <span>→</span>
+        </a>
+    </section>
+
+    <div class="buyer-logout-area">
+        <button type="button" id="logoutButton" class="btn buyer-logout">
+            Logout
+        </button>
+    </div>
+
+    <p id="dashboardMessage" role="status"></p>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Kampala University Jinja Student Marketplace</p>
+</footer>
+
+<script type="module" src="auth.js"></script>
+<script type="module" src="order.js"></script>
+
+</body>
+</html>

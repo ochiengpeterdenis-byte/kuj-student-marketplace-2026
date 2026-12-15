@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sell Product | KU Student Marketplace</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #f4f8f5;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #26352b;
+        }
+
+        .sell-header {
+            background: white;
+            padding: 12px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .brand img {
+            height: 65px;
+            width: auto;
+        }
+
+        .sell-nav {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .sell-nav a {
+            text-decoration: none;
+            color: #176b38;
+            font-weight: bold;
+        }
+
+        .sell-nav a:hover {
+            color: #e0a526;
+        }
+
+        .sell-banner {
+            background: #176b38;
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        .sell-banner h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .sell-banner p {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .sell-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .sell-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .sell-card h2 {
+            color: #176b38;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .form-intro {
+            color: #68766c;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #d5ded7;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #fff;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #176b38;
+            box-shadow: 0 0 0 3px rgba(23,107,56,0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .image-note {
+            color: #78857c;
+            font-size: 12px;
+        }
+
+        .post-button {
+            width: 100%;
+            background: #176b38;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .post-button:hover {
+            background: #104b28;
+        }
+
+        .post-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .sell-footer {
+            background: #123d26;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 600px) {
+            .sell-header {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .sell-nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .sell-card {
+                padding: 22px;
+            }
+
+            .sell-banner h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="sell-header">
+
+    <a href="index.html" class="brand">
+        <img src="./images/ku-logo.webp"
+             alt="Kampala University Logo">
+    </a>
+
+    <nav class="sell-nav">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="sell-product.html">Sell Product</a>
+        <a href="buyer-dashboard.html">Dashboard</a>
+        <a href="login.html">Login</a>
+    </nav>
+
+</header>
+
+<section class="sell-banner">
+    <h1>Sell Your Products</h1>
+    <p>Connect with fellow students and turn your products into opportunities.</p>
+</section>
+
+<main class="sell-container">
+
+    <section class="sell-card">
+
+        <h2>Product Information</h2>
+
+        <p class="form-intro">
+            Complete the form below to advertise your product
+            on the Kampala University Student Marketplace.
+        </p>
+
+        <form id="sellProductForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="productName">Product Name *</label>
+                    <input type="text"
+                           id="productName"
+                           placeholder="e.g. HP Laptop"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productCategory">Product Category *</label>
+                    <select id="productCategory" required>
+                        <option value="">Choose category</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="books">Books</option>
+                        <option value="fashion">Fashion</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productPrice">Price (UGX) *</label>
+                    <input type="number"
+                           id="productPrice"
+                           min="1"
+                           placeholder="Enter price"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sellerPhone">Contact Number *</label>
+                    <input type="tel"
+                           id="sellerPhone"
+                           placeholder="e.g. 07XXXXXXXX"
+                           required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="productDescription">
+                        Product Description *
+                    </label>
+
+                    <textarea id="productDescription"
+                              rows="5"
+                              placeholder="Describe your product, condition and other important details..."
+                              required></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="productImage">Product Photograph *</label>
+
+                    <input type="file"
+                           id="productImage"
+                           accept="image/*"
+                           required>
+
+                    <span class="image-note">
+                        Upload a clear photograph of your product.
+                        Maximum size: 5 MB.
+                    </span>
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    id="submitProduct"
+                    class="post-button">
+                Post Product
+            </button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer class="sell-footer">
+    <p>© 2026 Kampala University Student Marketplace</p>
+    <p>Connecting Students Through Digital Commerce.</p>
+</footer>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+
+import { onAuthStateChanged }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const form = document.getElementById("sellProductForm");
+const message = document.getElementById("message");
+const button = document.getElementById("submitProduct");
+
+let currentUser = null;
+
+onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    button.disabled = !user;
+
+    message.textContent = user
+        ? "You are logged in and ready to sell."
+        : "Please log in before posting a product.";
+});
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+        message.textContent = "Please login first.";
+        return;
+    }
+
+    const name = document.getElementById("productName").value.trim();
+    const category = document.getElementById("productCategory").value;
+    const price = Number(document.getElementById("productPrice").value);
+    const description = document.getElementById("productDescription").value.trim();
+    const phone = document.getElementById("sellerPhone").value.trim();
+    const image = document.getElementById("productImage").files[0];
+
+    if (!name || !category || !description || !phone ||
+        !image || !Number.isFinite(price) || price <= 0) {
+        message.textContent = "Please complete all fields correctly.";
+        return;
+    }
+
+    if (!image.type.startsWith("image/") ||
+        image.size > 5 * 1024 * 1024) {
+        message.textContent = "Select a valid image not exceeding 5 MB.";
+        return;
+    }
+
+    try {
+        button.disabled = true;
+        button.textContent = "Posting...";
+
+        await addDoc(collection(db, "products"), {
+            productName: name,
+            category: category,
+            price: price,
+            description: description,
+            sellerPhone: phone,
+            imageUrl: "",
+            sellerId: currentUser.uid,
+            sellerEmail: currentUser.email,
+            status: "available",
+            createdAt: serverTimestamp()
+        });
+
+        message.textContent = "Product details saved successfully!";
+        message.style.color = "green";
+        form.reset();
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Error: " + error.message;
+        message.style.color = "red";
+
+    } finally {
+        button.disabled = !currentUser;
+        button.textContent = "Post Product";
+    }
+});
+</script>
+
+</body>
+</html>
+

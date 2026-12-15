@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="admin-page">
+
+    <!-- TOP HEADER -->
+    <header class="admin-header">
+        <div class="admin-brand">
+            <img src="./images/ku-logo.webp"
+                 alt="Kampala University Logo"
+                 class="admin-logo">
+
+            <div>
+                <h2>Kampala University</h2>
+                <p>Jinja Student Marketplace</p>
+            </div>
+        </div>
+
+        <div class="admin-header-label">
+            <span class="admin-status-dot"></span>
+            Welcome mr OCHIENG DENNIS
+        </div>
+    </header>
+
+    <div class="admin-layout">
+
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="admin-main">
+
+            <div class="admin-welcome">
+                <span class="admin-eyebrow">KUJ DIGITAL MARKETPLACE</span>
+                <h1>Administrator Dashboard</h1>
+                <p>Manage marketplace activities and monitor platform operations.</p>
+            </div>
+
+            <!-- STATISTICS -->
+            <section class="admin-section" id="overview">
+
+                <div class="admin-section-heading">
+                    <div>
+                        <h2>Marketplace Overview</h2>
+                        <p>Monitor your marketplace performance.</p>
+                    </div>
+                    <span class="admin-live-label">LIVE OVERVIEW</span>
+                </div>
+
+                <div class="admin-stat-grid">
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">👨‍🎓</div>
+                        <p>Total Students</p>
+                        <h3 id="totalStudents">Loading...</h3>
+                        <span>Registered users</span>
+                    </div>
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">🛍️</div>
+                        <p>Total Products</p>
+                        <h3 id="totalProducts">Loading...</h3>
+                        <span>Marketplace listings</span>
+                    </div>
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon">📦</div>
+                        <p>Total Orders</p>
+                        <h3 id="totalOrders">Loading...</h3>
+                        <span>Customer purchases</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- PRODUCT MANAGEMENT -->
+            <section class="dashboard-card admin-management-card"
+                     id="products">
+
+                <div class="admin-card-heading">
+                    <div class="admin-heading-icon">🛍️</div>
+                    <div>
+                        <h2>Product Management</h2>
+                        <p>Review and manage marketplace products.</p>
+                    </div>
+                </div>
+
+                <div id="adminProducts">
+                    <p>Marketplace products will appear here.</p>
+                </div>
+
+            </section>
+
+            <!-- ORDER MANAGEMENT -->
+            <section class="dashboard-card admin-management-card"
+                     id="orders">
+
+                <div class="admin-card-heading">
+                    <div class="admin-heading-icon">📦</div>
+                    <div>
+                        <h2>Order Management</h2>
+                        <p>Monitor student purchases and orders.</p>
+                    </div>
+                </div>
+
+                <div id="adminOrders">
+                    <p>Marketplace orders will appear here.</p>
+                </div>
+
+            </section>
+
+            <!-- STUDENT MANAGEMENT -->
+            <section class="dashboard-card admin-management-card"
+                     id="students">
+
+                <div class="admin-card-heading">
+                    <div class="admin-heading-icon">👨‍🎓</div>
+                    <div>
+                        <h2>Student Management</h2>
+                        <p>View and manage registered students.</p>
+                    </div>
+                </div>
+
+                <div id="adminStudents">
+                    <p>Registered students will appear here.</p>
+                </div>
+
+            </section>
+
+            <footer class="admin-footer">
+                <p>&copy; 2026 Kampala University Jinja Student Marketplace</p>
+            </footer>
+
+        </main>
+
+        <!-- RIGHT-SIDE DIGITAL MENU -->
+        <aside class="admin-sidebar">
+
+            <div class="admin-menu-heading">
+                <span>CONTROL MENU</span>
+                <div class="admin-menu-line"></div>
+            </div>
+
+            <nav class="admin-side-nav">
+
+                <a href="#overview" class="admin-menu-link">
+                    <span class="menu-icon">⌂</span>
+                    <span>Overview</span>
+                </a>
+
+                <a href="#products" class="admin-menu-link">
+                    <span class="menu-icon">▣</span>
+                    <span>Products</span>
+                </a>
+
+                <a href="#orders" class="admin-menu-link">
+                    <span class="menu-icon">▤</span>
+                    <span>Orders</span>
+                </a>
+
+                <a href="#students" class="admin-menu-link">
+                    <span class="menu-icon">♙</span>
+                    <span>Students</span>
+                </a>
+
+                <a href="index.html" class="admin-menu-link">
+                    <span class="menu-icon">⌂</span>
+                    <span>Home Page</span>
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+                <div class="admin-sidebar-note">
+                    <span class="admin-status-dot"></span>
+                    Marketplace Control
+                    <p>Administration workspace</p>
+                </div>
+
+                <button type="button"
+                        id="adminLogoutButton"
+                        class="admin-logout-button">
+                    <span>↪</span> Logout
+                </button>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="admin.js"></script>
+
+</body>
+</html>

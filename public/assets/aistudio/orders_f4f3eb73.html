@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="ku-orders-page">
+
+<header class="orders-header">
+
+    <div class="orders-brand">
+        <img src="./images/ku-logo.webp"
+             alt="Kampala University Logo"
+             class="orders-logo">
+
+        <div>
+            <h2>KUJ Marketplace</h2>
+            <p>Student Shopping Centre</p>
+        </div>
+    </div>
+
+    <nav class="orders-navigation">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+        <a href="buyer-dashboard.html">Dashboard</a>
+    </nav>
+
+</header>
+
+
+<main class="orders-main">
+
+    <!-- WELCOME SECTION -->
+    <section class="orders-welcome">
+
+        <div>
+            <span class="orders-eyebrow">KUJ STUDENT MARKETPLACE</span>
+            <h1>Order Management<span>.</span></h1>
+
+            <p>
+                Track purchases, monitor deliveries, view receipts
+                and manage your marketplace orders.
+            </p>
+        </div>
+
+        <a href="products.html" class="orders-shop-button">
+            Continue Shopping →
+        </a>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="orders-stats-grid">
+
+        <div class="orders-stat-card">
+            <div class="orders-stat-icon">📦</div>
+            <div>
+                <p>Total Orders</p>
+                <h2 id="totalOrders">—</h2>
+            </div>
+        </div>
+
+        <div class="orders-stat-card pending-stat">
+            <div class="orders-stat-icon">⏳</div>
+            <div>
+                <p>Pending Orders</p>
+                <h2 id="pendingOrders">—</h2>
+            </div>
+        </div>
+
+        <div class="orders-stat-card processing-stat">
+            <div class="orders-stat-icon">🚚</div>
+            <div>
+                <p>Processing</p>
+                <h2 id="processingOrders">—</h2>
+            </div>
+        </div>
+
+        <div class="orders-stat-card completed-stat">
+            <div class="orders-stat-icon">✓</div>
+            <div>
+                <p>Completed</p>
+                <h2 id="completedOrders">—</h2>
+            </div>
+        </div>
+<button class="order-action-button"
+        onclick="printOrder('ORDER_ID')">
+    🖨️ Print Receipt
+</button>
+    </section>
+
+
+    <!-- BENTO GRID -->
+    <section class="orders-bento">
+
+        <!-- SPENDING SUMMARY -->
+        <div class="orders-card spending-card">
+
+            <span class="orders-card-label">PURCHASE OVERVIEW</span>
+
+            <h2>Total Spending</h2>
+
+            <div class="spending-amount" id="totalSpending">
+                UGX —
+            </div>
+
+            <p>Based on your recorded marketplace orders.</p>
+
+        </div>
+
+
+        <!-- QUICK SUPPORT -->
+        <div class="orders-card support-card">
+
+            <div class="orders-support-icon">💬</div>
+
+            <h3>Need assistance?</h3>
+
+            <p>
+                Contact the seller about an order or report a
+                problem with your purchase.
+            </p>
+
+            <span class="support-note">
+                Support options appear with your order details.
+            </span>
+
+        </div>
+
+
+        <!-- ORDER HISTORY -->
+        <div class="orders-card orders-history-card">
+
+            <div class="orders-history-heading">
+
+                <div>
+                    <span class="orders-card-label">PURCHASE HISTORY</span>
+                    <h2>Your Orders</h2>
+                    <p>Search and manage your purchases.</p>
+                </div>
+
+                <div class="orders-history-icon">📋</div>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="orders-toolbar">
+
+                <div class="orders-search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="orderSearch"
+                        placeholder="Search order ID or product..."
+                    >
+                </div>
+
+                <select id="orderStatusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="ready">Ready for Collection/Delivery</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <input
+                    type="date"
+                    id="orderDateFilter"
+                    aria-label="Filter orders by date"
+                >
+
+            </div>
+
+
+            <!-- ORDERS WILL LOAD HERE -->
+            <div id="ordersList" class="orders-list">
+
+                <div class="orders-loading">
+                    <span class="orders-spinner"></span>
+                    <p>Loading your orders...</p>
+                </div>
+
+            </div>
+
+            <p id="ordersMessage" class="orders-message"></p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="orders-footer">
+    <p>
+        &copy; 2026 Kampala University Jinja Student Marketplace.
+        All rights reserved.
+    </p>
+</footer>
+
+
+<script type="module" src="order.js"></script>
+
+</body>
+</html>

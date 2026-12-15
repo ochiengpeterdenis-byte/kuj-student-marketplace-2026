@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<header class="site-header">
+    <link rel="stylesheet" href="style.css">
+    <a href="index.html" class="site-logo">
+        <img src="images/ku-logo.webp" alt="Kampala University Logo">
+        <span>Kampala University Student Marketplace</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+    </nav>
+
+</head>
+<body>
+
+
+<header>
+    <div class="container navbar">
+
+        <a href="index.html" class="logo">
+            <img src="images/logo-ku.png" alt="Kampala University Logo">
+            <span> KUJ STUDENT MARKETPLACE</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="products.html">Marketplace</a>
+            <a href="sell-product.html">Sell Product</a>
+            <a href="login.html">Login</a>
+            <a href="register.html" class="btn btn-primary">Join Now</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+
+    </div>
+</header>
+
+
+<section class="hero">
+    <div class="container">
+        <h1>Welcome to KUJ Student Marketplace</h1>
+
+        <p>
+            Buy, sell and exchange products within the
+            Kampala University Jinja student community.
+            A simple and convenient student marketplace.
+        </p>
+
+        <div class="search-box">
+            <input
+                type="search"
+                id="homeSearch"
+                placeholder="Search books, electronics, clothes..."
+            >
+
+            <button class="btn btn-primary"
+                onclick="searchHome()">
+                Search
+            </button>
+        </div>
+
+        <br>
+
+        <a href="products.html" class="btn btn-outline">
+            Explore Marketplace
+        </a>
+    </div>
+</section>
+
+<main class="container">
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Shop by Category</h2>
+            <p>Discover products from fellow students.</p>
+        </div>
+
+        <div class="categories">
+
+            <a href="products.html?category=Books" class="category">
+                <span class="emoji">📚</span>
+                Books
+            </a>
+
+            <a href="products.html?category=Electronics" class="category">
+                <span class="emoji">💻</span>
+                Electronics
+            </a>
+
+            <a href="products.html?category=Fashion" class="category">
+                <span class="emoji">👕</span>
+                Fashion
+            </a>
+
+            <a href="products.html?category=Hostel" class="category">
+                <span class="emoji">🛏️</span>
+                Hostel Items
+            </a>
+
+            <a href="products.html?category=Food" class="category">
+                <span class="emoji">🍕</span>
+                Food
+            </a>
+
+            <a href="products.html?category=Others" class="category">
+                <span class="emoji">🛍️</span>
+                Others
+            </a>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Explore Our Marketplace</h2>
+            <p>Find affordable products around your university.</p>
+        </div>
+
+        <div class="product-grid">
+
+            <div class="product-card">
+                <div class="product-image">📚</div>
+                <div class="product-info">
+                    <h3>Academic Books</h3>
+                    <p>Study materials for students.</p>
+                    <a href="products.html" class="btn btn-primary">
+                        View Products
+                    </a>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">💻</div>
+                <div class="product-info">
+                    <h3>Electronics</h3>
+                    <p>Computers and accessories.</p>
+                    <a href="products.html" class="btn btn-primary">
+                        View Products
+                    </a>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">👕</div>
+                <div class="product-info">
+                    <h3>Fashion</h3>
+                    <p>Clothing and personal accessories.</p>
+                    <a href="products.html" class="btn btn-primary">
+                        View Products
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-title">
+            <h2>Why Use KUJ Marketplace?</h2>
+        </div>
+
+        <div class="categories">
+            <div class="category">
+                <span class="emoji">🔒</span>
+                <h3>Secure Accounts</h3>
+                <p>Student authentication.</p>
+            </div>
+
+            <div class="category">
+                <span class="emoji">🤝</span>
+                <h3>Student Community</h3>
+                <p>Connect with other students.</p>
+            </div>
+
+            <div class="category">
+                <span class="emoji">💳</span>
+                <h3>Easy Payments</h3>
+                <p>Secure payment options.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="text-align:center">
+        <h2>Have something to sell?</h2>
+        <p>Register and start listing your products.</p>
+        <br>
+        <a href="sell-product.html" class="btn btn-primary">
+            Start Selling
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <h3>Kampala University Jinja Student Marketplace</h3>
+        <p>Connecting students through buying and selling.</p>
+        <p>© 2026 KU Student Marketplace BY OCHIENG DENIS. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+function searchHome() {
+    const query = document.getElementById("homeSearch").value.trim();
+
+    if (!query) {
+        alert("Please enter a product to search.");
+        return;
+    }
+
+    window.location.href =
+        "products.html?search=" + encodeURIComponent(query);
+}
+</script>
+
+</body>
+</html>

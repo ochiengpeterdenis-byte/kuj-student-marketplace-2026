@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard | KUJ Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Kampala University Student Jinja Marketplace</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="sell-product.html">Sell Product</a>
+        <a href="orders.html">Orders</a>
+        <a href="buyer-dashboard.html">Buyer Dashboard</a>
+    </nav>
+</header>
+
+<main class="dashboard">
+    <h2>Seller Dashboard</h2>
+    <p>Manage your products and monitor your marketplace activities.</p>
+
+    <section class="dashboard-card">
+        <h3>Seller Information</h3>
+        <p id="sellerName">Loading seller information...</p>
+        <p id="sellerEmail"></p>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>My Products</h3>
+        <div id="sellerProducts">
+            <p>Your posted products will appear here.</p>
+        </div>
+        <a href="sell-product.html" class="btn">Post New Product</a>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>My Sales</h3>
+        <div id="sellerOrders">
+            <p>Your sales and customer orders will appear here.</p>
+        </div>
+    </section>
+
+    <button type="button" id="sellerLogoutButton" class="btn">
+        Logout
+    </button>
+</main>
+
+<footer>
+    <p>&copy; 2026 Kampala University Jinja Student Marketplace</p>
+</footer>
+
+<script type="module" src="auth.js"></script>
+<script type="module" src="products.js"></script>
+<script type="module" src="order.js"></script>
+</body>
+</html>

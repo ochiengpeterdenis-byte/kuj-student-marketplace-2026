@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>KUJ Student Marketplace</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="marketplace-page">
+
+    <div class="market-background">
+        <div class="market-glow market-glow-one"></div>
+        <div class="market-glow market-glow-two"></div>
+        <div class="market-grid"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="market-header">
+        <a href="index.html" class="market-brand">
+            <img src="images/ku-logo.webp" alt="Kampala University Logo">
+            <span>
+                KAMPALA UNIVERSITY
+                <small>JINJA STUDENT MARKETPLACE</small>
+            </span>
+        </a>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="products.html">Explore product</a>
+            <a href="sell-product.html">Sell Product</a>
+            <a href="cart.html">Cart</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="market-container">
+
+        <!-- INTRODUCTION -->
+        <section class="market-intro">
+            <span class="market-label">KU DIGITAL MARKETPLACE</span>
+
+            <h1>Discover Student <span>Products</span></h1>
+
+            <p>
+                Shop, discover and connect with fellow Kampala University students.
+            </p>
+
+            <div class="market-stats">
+                <div>
+                    <strong>KU</strong>
+                    <small>Student Community</small>
+                </div>
+
+                <div>
+                    <strong>24/7</strong>
+                    <small>Online Marketplace</small>
+                </div>
+
+                <div>
+                    <strong>UGX</strong>
+                    <small>Local Currency</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH AND FILTER -->
+
+<div class="market-search-input">
+    <span>⌕</span>
+    <input
+        type="search"
+        id="productSearch"
+        placeholder="Search books, electronics, fashion..."
+    >
+</div>
+
+<button
+    type="button"
+    class="market-search-button"
+    id="searchProductsButton">
+    Search Products →
+</button>
+
+
+            </div>
+
+            
+<div class="market-category">
+    <label for="categoryFilter">Filter by category</label>
+
+    <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="Books">Books</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Hostel">Hostel Items</option>
+        <option value="Food">Food</option>
+        <option value="Others">Others</option>
+    </select>
+</div>
+
+
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="market-products-section">
+
+            <div class="market-products-heading">
+                <div>
+                    <span class="market-label">STUDENT COLLECTION</span>
+                    <h2>Available Products</h2>
+                </div>
+
+                <a href="sell-product.html" class="sell-product-link">
+                    + Sell a Product
+                </a>
+            </div>
+
+            <div id="productGrid" class="product-grid">
+
+                <div class="product-card digital-product-card" data-category="Books">
+                    <div class="product-image digital-product-image">📚</div>
+
+                    <div class="product-info">
+                        <span class="product-category-label">BOOKS</span>
+                        <h3>Programming Textbook</h3>
+                        <p>Category: Books</p>
+                        <p class="price">UGX 25,000</p>
+
+                        <a href="product-details.html" class="market-view-button">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="product-card digital-product-card" data-category="Electronics">
+                    <div class="product-image digital-product-image">🎧</div>
+
+                    <div class="product-info">
+                        <span class="product-category-label">ELECTRONICS</span>
+                        <h3>Headphones</h3>
+                        <p>Category: Electronics</p>
+                        <p class="price">UGX 35,000</p>
+
+                        <a href="product-details.html" class="market-view-button">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="product-card digital-product-card" data-category="Fashion">
+                    <div class="product-image digital-product-image">👕</div>
+
+                    <div class="product-info">
+                        <span class="product-category-label">FASHION</span>
+                        <h3>Casual T-Shirt</h3>
+                        <p>Category: Fashion</p>
+                        <p class="price">UGX 20,000</p>
+
+                        <a href="product-details.html" class="market-view-button">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="product-card digital-product-card" data-category="Hostel">
+                    <div class="product-image digital-product-image">🛏️</div>
+
+                    <div class="product-info">
+                        <span class="product-category-label">HOSTEL ITEMS</span>
+                        <h3>Hostel Bedding</h3>
+                        <p>Category: Hostel</p>
+                        <p class="price">UGX 45,000</p>
+
+                        <a href="product-details.html" class="market-view-button">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+
+                <div class="product-card digital-product-card" data-category="Others">
+                    <div class="product-image digital-product-image">🎒</div>
+
+                    <div class="product-info">
+                        <span class="product-category-label">OTHERS</span>
+                        <h3>Student Backpack</h3>
+                        <p>Category: Others</p>
+                        <p class="price">UGX 30,000</p>
+
+                        <a href="product-details.html" class="market-view-button">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="noProducts" class="no-products-message">
+                No matching products found.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="market-footer">
+        <p>© 2026 Kampala University Jinja Student Marketplace</p>
+        <p>Connecting Students Through Digital Commerce.</p>
+    </footer>
+
+<script type="module" src="search.js"></script>
+<script type="module" src="products.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered KUJ student or administrator account.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "studentId": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "role"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace product listing posted by a KUJ student seller.",
+      "type": "object",
+      "properties": {
+        "productName": { "type": "string", "maxLength": 140 },
+        "productCategory": { "type": "string", "maxLength": 60 },
+        "productPrice": { "type": "number", "minimum": 1 },
+        "productDescription": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "sellerEmail": { "type": "string", "maxLength": 160 },
+        "sellerPhone": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["available", "sold", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productName", "productPrice", "sellerId", "status"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Student marketplace order with line items, delivery details, and payment status.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "maxLength": 128 },
+        "buyerEmail": { "type": "string", "maxLength": 160 },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "buyerPhone": { "type": "string", "maxLength": 30 },
+        "deliveryLocation": { "type": "string", "maxLength": 240 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "items": { "type": "array", "maxItems": 50 },
+        "sellerIds": { "type": "array", "maxItems": 50 },
+        "totalAmount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "enum": ["UGX"] },
+        "orderStatus": { "type": "string", "maxLength": 40 },
+        "paymentStatus": { "type": "string", "maxLength": 40 },
+        "cancellationRequested": { "type": "boolean" },
+        "issueReported": { "type": "boolean" },
+        "issueDescription": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "buyerName", "buyerPhone", "deliveryLocation", "paymentMethod", "items", "totalAmount", "orderStatus"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Student and administrator profiles."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Marketplace listings."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Marketplace purchase orders."
+    }
+  }
+}

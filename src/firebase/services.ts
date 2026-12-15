@@ -1,0 +1,568 @@
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  updateProfile,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  limit,
+  serverTimestamp,
+  type DocumentData,
+} from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { auth, db, storage, googleProvider, handleFirestoreError, OperationType } from './config';
+import type { Order, OrderItem, Product, ProductStatus, UserProfile, UserRole } from '../types/marketplace';
+
+// Normalize product document fields across both legacy and canonical schemas
+export function normalizeProduct(id: string, data: DocumentData): Product {
+  return {
+    id,
+    productName: String(data.productName || 'Unnamed Product'),
+    productCategory: normalizeCategoryLabel(String(data.productCategory || data.category || 'Others')),
+    productPrice: Number(data.productPrice ?? data.price ?? 0),
+    productDescription: String(data.productDescription || data.description || ''),
+    imageUrl: String(data.imageUrl || ''),
+    sellerId: String(data.sellerId || ''),
+    sellerName: String(data.sellerName || data.sellerEmail || 'KUJ Student'),
+    sellerEmail: String(data.sellerEmail || ''),
+    sellerPhone: String(data.sellerPhone || ''),
+    status: (data.status as ProductStatus) || 'available',
+    createdAt: data.createdAt,
+  };
+}
+
+function normalizeCategoryLabel(raw: string): string {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'books') return 'Books';
+  if (lower === 'electronics') return 'Electronics';
+  if (lower === 'fashion' || lower === 'clothing') return 'Fashion';
+  if (lower === 'hostel' || lower === 'hostel items') return 'Hostel';
+  if (lower === 'food') return 'Food';
+  if (lower === 'furniture') return 'Furniture';
+  if (lower === 'other' || lower === 'others' || !lower) return 'Others';
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+export function getDateValue(raw: unknown): Date | null {
+  if (!raw) return null;
+  if (typeof raw === 'object' && raw !== null && 'toDate' in raw && typeof (raw as { toDate: () => Date }).toDate === 'function') {
+    return (raw as { toDate: () => Date }).toDate();
+  }
+  if (raw instanceof Date) return raw;
+  if (typeof raw === 'number' || typeof raw === 'string') {
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  return null;
+}
+
+export function formatUGX(amount: number): string {
+  return Number(amount || 0).toLocaleString('en-UG');
+}
+
+export function formatTimestamp(raw: unknown): string {
+  const date = getDateValue(raw);
+  if (!date) return 'Date pending';
+  return date.toLocaleString('en-UG', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/* =========================================
+   AUTHENTICATION & USER PROFILES
+========================================= */
+
+export async function fetchUserProfile(uid: string): Promise<UserProfile | null> {
+  try {
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+      uid: snap.id,
+      fullName: String(data.fullName || ''),
+      studentId: String(data.studentId || ''),
+      email: String(data.email || ''),
+      phone: String(data.phone || ''),
+      role: (data.role as UserRole) || 'student',
+      createdAt: data.createdAt,
+    };
+  } catch (error) {
+    console.warn('Could not fetch user profile from Firestore:', error);
+    return null;
+  }
+}
+
+const PRIMARY_ADMIN_EMAIL = 'www.ochiengdenis@gmail.com';
+
+export async function registerStudent(params: {
+  fullName: string;
+  studentId: string;
+  email: string;
+  phone: string;
+  password: string;
+}): Promise<User> {
+  const { fullName, studentId, email, phone, password } = params;
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  const user = userCredential.user;
+
+  await updateProfile(user, { displayName: fullName });
+
+  const assignedRole: UserRole =
+    user.emailVerified && email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
+      ? 'admin'
+      : 'student';
+
+  try {
+    await setDoc(doc(db, 'users', user.uid), {
+      fullName: fullName.trim() || 'KUJ Student',
+      studentId: studentId.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      role: assignedRole,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+  }
+
+  return user;
+}
+
+export async function loginStudent(email: string, password: string): Promise<User> {
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  if (email.trim().toLowerCase() === PRIMARY_ADMIN_EMAIL) {
+    try {
+      await setDoc(
+        doc(db, 'users', userCredential.user.uid),
+        {
+          email: userCredential.user.email || email,
+          fullName: userCredential.user.displayName || 'Ochieng Denis',
+          role: 'admin',
+        },
+        { merge: true }
+      );
+    } catch {
+      // Non-blocking sync if rules restrict client role write
+    }
+  }
+  return userCredential.user;
+}
+
+export async function loginWithGoogle(): Promise<User> {
+  const result = await signInWithPopup(auth, googleProvider);
+  const user = result.user;
+  const isPrimaryAdmin = (user.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL;
+
+  try {
+    const userRef = doc(db, 'users', user.uid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) {
+      await setDoc(userRef, {
+        fullName: user.displayName || (isPrimaryAdmin ? 'Ochieng Denis' : 'KUJ Student'),
+        studentId: '',
+        email: user.email || '',
+        phone: user.phoneNumber || '',
+        role: user.emailVerified && isPrimaryAdmin ? 'admin' : 'student',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else if (user.emailVerified && isPrimaryAdmin && snap.data()?.role !== 'admin') {
+      await updateDoc(userRef, { role: 'admin', updatedAt: serverTimestamp() });
+    }
+  } catch (error) {
+    console.warn('Google profile sync note:', error);
+  }
+
+  return user;
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email);
+}
+
+export async function updateStudentProfile(
+  uid: string,
+  updates: { fullName: string; studentId: string; phone: string }
+): Promise<void> {
+  const cleanName = updates.fullName.trim() || auth.currentUser?.displayName || 'KUJ Student';
+  const cleanStudentId = updates.studentId.trim();
+  const cleanPhone = updates.phone.trim();
+
+  if (auth.currentUser && cleanName) {
+    try {
+      await updateProfile(auth.currentUser, { displayName: cleanName });
+    } catch {
+      // Non-blocking Auth displayName update
+    }
+  }
+
+  const authEmail = (auth.currentUser?.email || '').trim();
+  const isPrimaryAdmin =
+    Boolean(auth.currentUser?.emailVerified) &&
+    authEmail.toLowerCase() === PRIMARY_ADMIN_EMAIL;
+  const userRef = doc(db, 'users', uid);
+
+  try {
+    const snap = await getDoc(userRef);
+    if (snap.exists()) {
+      const existingData = snap.data();
+      const existingEmail = String(existingData?.email || '').trim();
+      const resolvedEmail = authEmail || existingEmail || 'student@kuj.ac.ug';
+      const resolvedRole = (existingData?.role as UserRole) || (isPrimaryAdmin ? 'admin' : 'student');
+
+      await updateDoc(userRef, {
+        fullName: cleanName,
+        studentId: cleanStudentId,
+        phone: cleanPhone,
+        email: resolvedEmail,
+        role: resolvedRole,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(userRef, {
+        fullName: cleanName,
+        studentId: cleanStudentId,
+        phone: cleanPhone,
+        email: authEmail || 'student@kuj.ac.ug',
+        role: isPrimaryAdmin ? 'admin' : 'student',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+  }
+
+  // Non-blocking sync of seller display name & phone to the seller's active listings
+  try {
+    const sellerProductsSnap = await getDocs(
+      query(collection(db, 'products'), where('sellerId', '==', uid), limit(50))
+    );
+    if (!sellerProductsSnap.empty) {
+      await Promise.allSettled(
+        sellerProductsSnap.docs.map((productDoc) =>
+          updateDoc(doc(db, 'products', productDoc.id), {
+            sellerName: cleanName,
+            sellerPhone: cleanPhone,
+          })
+        )
+      );
+    }
+  } catch {
+    // Non-blocking listing metadata sync
+  }
+}
+
+export async function logoutUser(): Promise<void> {
+  await signOut(auth);
+}
+
+/* =========================================
+   IMAGE UPLOAD (STORAGE + COMPRESSED FALLBACK)
+========================================= */
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image format.'));
+      img.onload = () => {
+        const maxDim = 760;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        resolve(dataUrl);
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function uploadProductImage(file: File, userId: string): Promise<string> {
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storageRef = ref(storage, `products/${userId}/${Date.now()}_${safeName}`);
+    const uploadTask = uploadBytes(storageRef, file);
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('Storage upload timeout')), 6000)
+    );
+    await Promise.race([uploadTask, timeout]);
+    return await getDownloadURL(storageRef);
+  } catch (storageError) {
+    console.warn('Firebase Storage unavailable or blocked; using compressed image fallback:', storageError);
+    return await compressImageToDataUrl(file);
+  }
+}
+
+/* =========================================
+   PRODUCTS
+========================================= */
+
+export async function fetchAvailableProducts(): Promise<Product[]> {
+  try {
+    const q = query(collection(db, 'products'), where('status', '==', 'available'), limit(100));
+    const snapshot = await getDocs(q);
+    const products = snapshot.docs.map((d) => normalizeProduct(d.id, d.data()));
+    products.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+    return products;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'products');
+  }
+}
+
+export async function fetchProductById(productId: string): Promise<Product | null> {
+  try {
+    const snap = await getDoc(doc(db, 'products', productId));
+    if (!snap.exists()) return null;
+    return normalizeProduct(snap.id, snap.data());
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `products/${productId}`);
+  }
+}
+
+export async function fetchSellerProducts(sellerId: string): Promise<Product[]> {
+  try {
+    const q = query(collection(db, 'products'), where('sellerId', '==', sellerId), limit(100));
+    const snapshot = await getDocs(q);
+    const products = snapshot.docs.map((d) => normalizeProduct(d.id, d.data()));
+    products.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+    return products;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'products');
+  }
+}
+
+export async function createProductListing(params: {
+  productName: string;
+  productCategory: string;
+  productPrice: number;
+  productDescription: string;
+  sellerPhone: string;
+  imageUrl: string;
+  sellerId: string;
+  sellerName: string;
+  sellerEmail: string;
+}): Promise<string> {
+  try {
+    const docRef = await addDoc(collection(db, 'products'), {
+      productName: params.productName,
+      productCategory: params.productCategory,
+      category: params.productCategory,
+      productPrice: params.productPrice,
+      price: params.productPrice,
+      productDescription: params.productDescription,
+      description: params.productDescription,
+      sellerPhone: params.sellerPhone,
+      imageUrl: params.imageUrl,
+      sellerId: params.sellerId,
+      sellerName: params.sellerName,
+      sellerEmail: params.sellerEmail,
+      status: 'available',
+      createdAt: serverTimestamp(),
+    });
+    return docRef.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, 'products');
+  }
+}
+
+export async function updateProductStatus(productId: string, status: ProductStatus): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'products', productId), { status });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `products/${productId}`);
+  }
+}
+
+export async function deleteProductListing(productId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'products', productId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `products/${productId}`);
+  }
+}
+
+/* =========================================
+   ORDERS
+========================================= */
+
+export async function createOrder(params: {
+  buyerId: string;
+  buyerEmail: string;
+  buyerName: string;
+  buyerPhone: string;
+  deliveryLocation: string;
+  paymentMethod: string;
+  items: OrderItem[];
+  totalAmount: number;
+}): Promise<string> {
+  try {
+    const sellerIds = Array.from(new Set(params.items.map((item) => item.sellerId).filter(Boolean)));
+    const orderRef = await addDoc(collection(db, 'orders'), {
+      buyerId: params.buyerId,
+      buyerEmail: params.buyerEmail,
+      buyerName: params.buyerName,
+      buyerPhone: params.buyerPhone,
+      deliveryLocation: params.deliveryLocation,
+      paymentMethod: params.paymentMethod,
+      items: params.items,
+      sellerIds,
+      totalAmount: params.totalAmount,
+      currency: 'UGX',
+      orderStatus: 'Pending',
+      paymentStatus: 'Pending',
+      cancellationRequested: false,
+      createdAt: serverTimestamp(),
+    });
+    return orderRef.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, 'orders');
+  }
+}
+
+export async function fetchBuyerOrders(buyerId: string): Promise<Order[]> {
+  try {
+    const q = query(collection(db, 'orders'), where('buyerId', '==', buyerId), limit(100));
+    const snapshot = await getDocs(q);
+    const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Order));
+    orders.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+    return orders;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'orders');
+  }
+}
+
+export async function fetchSellerOrders(sellerId: string): Promise<Order[]> {
+  try {
+    const q = query(collection(db, 'orders'), where('sellerIds', 'array-contains', sellerId), limit(100));
+    const snapshot = await getDocs(q);
+    const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() } as Order));
+    orders.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+    return orders;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'orders');
+  }
+}
+
+export async function updateOrderFields(
+  orderId: string,
+  fields: Partial<Pick<Order, 'orderStatus' | 'paymentStatus' | 'cancellationRequested'>>
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'orders', orderId), fields);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `orders/${orderId}`);
+  }
+}
+
+export async function requestOrderCancellation(orderId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'orders', orderId), {
+      cancellationRequested: true,
+      cancellationRequestedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `orders/${orderId}`);
+  }
+}
+
+export async function reportOrderIssue(orderId: string, description: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'orders', orderId), {
+      issueReported: true,
+      issueDescription: description.trim(),
+      issueReportedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `orders/${orderId}`);
+  }
+}
+
+/* =========================================
+   ADMINISTRATION
+========================================= */
+
+export async function fetchAdminOverview(): Promise<{
+  students: UserProfile[];
+  products: Product[];
+  orders: Order[];
+}> {
+  const [usersSnap, productsSnap, ordersSnap] = await Promise.all([
+    getDocs(query(collection(db, 'users'), limit(150))).catch((err) =>
+      handleFirestoreError(err, OperationType.LIST, 'users')
+    ),
+    getDocs(query(collection(db, 'products'), limit(150))).catch((err) =>
+      handleFirestoreError(err, OperationType.LIST, 'products')
+    ),
+    getDocs(query(collection(db, 'orders'), limit(150))).catch((err) =>
+      handleFirestoreError(err, OperationType.LIST, 'orders')
+    ),
+  ]);
+
+  const students: UserProfile[] = usersSnap.docs.map((d) => {
+    const data = d.data();
+    return {
+      uid: d.id,
+      fullName: String(data.fullName || 'Student'),
+      studentId: String(data.studentId || ''),
+      email: String(data.email || ''),
+      phone: String(data.phone || ''),
+      role: (data.role as UserRole) || 'student',
+      createdAt: data.createdAt,
+    };
+  });
+
+  const products = productsSnap.docs.map((d) => normalizeProduct(d.id, d.data()));
+  products.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+
+  const orders = ordersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Order));
+  orders.sort((a, b) => (getDateValue(b.createdAt)?.getTime() || 0) - (getDateValue(a.createdAt)?.getTime() || 0));
+
+  return { students, products, orders };
+}
+
+export async function updateStudentRole(uid: string, role: UserRole): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'users', uid), { role });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+  }
+}

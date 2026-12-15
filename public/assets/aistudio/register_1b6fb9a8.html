@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | KUJ Marketplace</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="auth-page">
+
+    <div class="digital-background">
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+        <div class="glow glow-three"></div>
+        <div class="digital-grid"></div>
+    </div>
+
+    <header class="auth-header">
+
+        <a href="index.html" class="brand">
+
+            <img
+                src="./images/ku-logo.webp"
+                alt="Kampala University Logo"
+                class="ku-brand-logo"
+            >
+
+            <span>
+                <strong>KUJ MARKETPLACE</strong>
+                <small>Kampala University Jinja Campus</small>
+            </span>
+
+        </a>
+
+        <nav class="auth-nav">
+            <a href="index.html">Home</a>
+            <a href="products.html">Explore Products</a>
+            <a href="login.html" class="nav-register">Login</a>
+        </nav>
+
+    </header>
+
+    <main class="auth-main">
+
+        <section class="auth-intro">
+
+            <span class="digital-label">
+                <span class="status-dot"></span>
+                JOIN THE KUJ DIGITAL COMMUNITY
+            </span>
+
+            <h1>
+                Create Your
+                <span>Digital Identity.</span>
+                Start Connecting.
+            </h1>
+
+            <p>
+                Become part of the Kampala University Jinja
+                Student Marketplace. Discover products, buy,
+                sell and connect with fellow students.
+            </p>
+
+            <div class="auth-features">
+                <div>✦ Easy Registration</div>
+                <div>✦ Student Community</div>
+                <div>✦ Secure Account</div>
+            </div>
+
+        </section>
+
+        <section class="glass-card">
+
+            <div class="card-top">
+                <span class="card-tag">ACCOUNT CREATION / V7</span>
+                <span class="card-symbol">◈</span>
+            </div>
+
+            <div class="form-heading">
+                <h2>Join <span>KUJ.</span></h2>
+                <p>Create your student marketplace account.</p>
+            </div>
+
+            <form id="registerForm">
+
+                <div class="input-group">
+                    <label for="fullName">FULL NAME</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">◉</span>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="studentId">STUDENT ID / REGISTRATION NUMBER</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">▤</span>
+
+                        <input
+                            type="text"
+                            id="studentId"
+                            placeholder="Enter your student ID"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">EMAIL ADDRESS</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉</span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="phone">PHONE NUMBER</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">☎</span>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            placeholder="Enter your phone number"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">PASSWORD</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">⌑</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirmPassword">CONFIRM PASSWORD</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">⌑</span>
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="glass-login-btn">
+                    <span>CREATE STUDENT ACCOUNT</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+                <p
+                    id="registerMessage"
+                    class="auth-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+            <div class="form-divider">
+                <span>ALREADY A MEMBER?</span>
+            </div>
+
+            <p class="register-prompt">
+                Already have an account?
+                <a href="login.html">Login here →</a>
+            </p>
+
+            <div class="security-note">
+                <span>◇</span>
+                Secure student account registration
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="auth-footer">
+
+        <p>
+            © 2026 Kampala University Jinja Student Marketplace.
+            All Rights Reserved.
+        </p>
+
+        <span>POWERED BY OCHIENG DENIS</span>
+
+    </footer>
+
+    <script type="module" src="auth.js"></script>
+
+</body>
+</html>
+

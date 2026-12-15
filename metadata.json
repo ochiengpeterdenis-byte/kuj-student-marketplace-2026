@@ -1,0 +1,6 @@
+{
+  "name": "KUJ Student Marketplace",
+  "description": "Kampala University Jinja Student Marketplace — buy, sell, and exchange products within the campus community.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
