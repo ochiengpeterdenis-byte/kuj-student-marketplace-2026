@@ -24,7 +24,7 @@ import {
   type DocumentData,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, db, storage, googleProvider, handleFirestoreError, OperationType } from './config';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from './config';
 import type { Order, OrderItem, Product, ProductStatus, UserProfile, UserRole } from '../types/marketplace';
 
 // Normalize product document fields across both legacy and canonical schemas
