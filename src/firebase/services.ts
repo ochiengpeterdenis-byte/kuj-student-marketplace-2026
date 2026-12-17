@@ -289,62 +289,50 @@ export async function logoutUser(): Promise<void> {
   await signOut(auth);
 }
 
+
 /* =========================================
-   IMAGE UPLOAD (STORAGE + COMPRESSED FALLBACK)
+   IMAGE UPLOAD (CLOUDINARY)
 ========================================= */
 
-async function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image format.'));
-      img.onload = () => {
-        const maxDim = 760;
-        let { width, height } = img;
-        if (width > maxDim || height > maxDim) {
-          if (width >= height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas context unavailable.'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-        resolve(dataUrl);
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
+export async function uploadProductImage(file: File, userId: string): Promise<string> {
+  void userId;
+
+  const cloudName = 'r495vyyv';
+  const uploadPreset = 'kuj_product_images';
+
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Only JPG, PNG and WEBP images are allowed.');
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error('Image must be smaller than 8 MB.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', uploadPreset);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+    {
+      method: 'POST',
+      body: formData,
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.secure_url) {
+    throw new Error(
+      result.error?.message || 'Cloudinary image upload failed.'
+    );
+  }
+
+  return result.secure_url;
 }
 
-export async function uploadProductImage(file: File, userId: string): Promise<string> {
-  try {
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const storageRef = ref(storage, `products/${userId}/${Date.now()}_${safeName}`);
-    const uploadTask = uploadBytes(storageRef, file);
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Storage upload timeout')), 6000)
-    );
-    await Promise.race([uploadTask, timeout]);
-    return await getDownloadURL(storageRef);
-  } catch (storageError) {
-    console.warn('Firebase Storage unavailable or blocked; using compressed image fallback:', storageError);
-    return await compressImageToDataUrl(file);
-  }
-}
 
 /* =========================================
    PRODUCTS
