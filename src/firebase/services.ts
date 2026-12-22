@@ -23,8 +23,7 @@ import {
   serverTimestamp,
   type DocumentData,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { auth, db, storage, googleProvider, handleFirestoreError, OperationType } from './config';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from './config';
 import type { Order, OrderItem, Product, ProductStatus, UserProfile, UserRole } from '../types/marketplace';
 
 // Normalize product document fields across both legacy and canonical schemas
@@ -291,46 +290,117 @@ export async function logoutUser(): Promise<void> {
 
 
 /* =========================================
-   IMAGE UPLOAD (CLOUDINARY)
+   IMAGE UPLOAD (CLOUDINARY + COMPRESSED FALLBACK)
 ========================================= */
+
+let cloudinaryUnavailable = false;
+const MAX_INLINE_IMAGE_CHARS = 350_000;
+
+async function loadImageElement(file: File): Promise<{ img: HTMLImageElement; cleanup: () => void }> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      const timer = window.setTimeout(() => reject(new Error('Image decoding timed out.')), 8000);
+      el.onload = () => {
+        window.clearTimeout(timer);
+        resolve(el);
+      };
+      el.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error('Could not decode this image file. Please try a JPG or PNG photo.'));
+      };
+      el.src = objectUrl;
+    });
+    return { img, cleanup: () => URL.revokeObjectURL(objectUrl) };
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    throw err;
+  }
+}
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  const { img, cleanup } = await loadImageElement(file);
+  try {
+    const attempts: Array<{ maxDim: number; quality: number }> = [
+      { maxDim: 800, quality: 0.78 },
+      { maxDim: 680, quality: 0.68 },
+      { maxDim: 560, quality: 0.6 },
+      { maxDim: 440, quality: 0.5 },
+    ];
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Browser image processing is unavailable.');
+    }
+
+    let lastDataUrl = '';
+    for (const { maxDim, quality } of attempts) {
+      let width = img.naturalWidth || img.width || maxDim;
+      let height = img.naturalHeight || img.height || maxDim;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.max(1, Math.round((height * maxDim) / width));
+          width = maxDim;
+        } else {
+          width = Math.max(1, Math.round((width * maxDim) / height));
+          height = maxDim;
+        }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      lastDataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (lastDataUrl.length <= MAX_INLINE_IMAGE_CHARS) {
+        return lastDataUrl;
+      }
+    }
+
+    if (lastDataUrl && lastDataUrl.length <= 490_000) {
+      return lastDataUrl;
+    }
+    throw new Error('Image is still too large after compression. Please choose a smaller photo.');
+  } finally {
+    cleanup();
+  }
+}
 
 export async function uploadProductImage(file: File, userId: string): Promise<string> {
   void userId;
 
-  const cloudName = 'r495vyyv';
-  const uploadPreset = 'kuj_product_images';
+  if (!cloudinaryUnavailable) {
+    const cloudName = 'r495vyyv';
+    const uploadPreset = 'kuj_product_images';
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', uploadPreset);
 
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        { method: 'POST', body: formData }
+      );
+      const result = await response.json().catch(() => ({}));
 
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error('Only JPG, PNG and WEBP images are allowed.');
-  }
+      if (response.ok && typeof result?.secure_url === 'string' && result.secure_url) {
+        return result.secure_url;
+      }
 
-  if (file.size > 8 * 1024 * 1024) {
-    throw new Error('Image must be smaller than 8 MB.');
-  }
-
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', uploadPreset);
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    {
-      method: 'POST',
-      body: formData,
+      cloudinaryUnavailable = true;
+      console.warn(
+        'Cloudinary upload rejected (check unsigned preset settings); using compressed image upload:',
+        result?.error?.message || response.status
+      );
+    } catch (err) {
+      cloudinaryUnavailable = true;
+      console.warn('Cloudinary unavailable; using compressed image upload:', err);
     }
-  );
-
-  const result = await response.json();
-
-  if (!response.ok || !result.secure_url) {
-    throw new Error(
-      result.error?.message || 'Cloudinary image upload failed.'
-    );
   }
 
-  return result.secure_url;
+  return await compressImageToDataUrl(file);
 }
 
 
@@ -383,20 +453,40 @@ export async function createProductListing(params: {
   sellerName: string;
   sellerEmail: string;
 }): Promise<string> {
+  const cleanName = params.productName.trim().slice(0, 140);
+  const cleanCategory = (params.productCategory.trim() || 'Others').slice(0, 60);
+  const cleanPrice = Number(params.productPrice);
+  const cleanDescription = params.productDescription.trim().slice(0, 2000);
+  const cleanPhone = params.sellerPhone.trim().slice(0, 30);
+  const cleanSellerName = (params.sellerName.trim() || 'KUJ Student').slice(0, 120);
+  const cleanSellerEmail = params.sellerEmail.trim().slice(0, 160);
+  const cleanSellerId = params.sellerId.trim().slice(0, 128);
+  const cleanImageUrl = params.imageUrl && params.imageUrl.length <= 500_000 ? params.imageUrl : '';
+
+  if (!cleanName) {
+    throw new Error('Product name is required.');
+  }
+  if (!Number.isFinite(cleanPrice) || cleanPrice <= 0) {
+    throw new Error('Please enter a valid UGX price greater than 0.');
+  }
+  if (!cleanSellerId) {
+    throw new Error('Please sign in before posting a product.');
+  }
+
   try {
     const docRef = await addDoc(collection(db, 'products'), {
-      productName: params.productName,
-      productCategory: params.productCategory,
-      category: params.productCategory,
-      productPrice: params.productPrice,
-      price: params.productPrice,
-      productDescription: params.productDescription,
-      description: params.productDescription,
-      sellerPhone: params.sellerPhone,
-      imageUrl: params.imageUrl,
-      sellerId: params.sellerId,
-      sellerName: params.sellerName,
-      sellerEmail: params.sellerEmail,
+      productName: cleanName,
+      productCategory: cleanCategory,
+      category: cleanCategory,
+      productPrice: cleanPrice,
+      price: cleanPrice,
+      productDescription: cleanDescription,
+      description: cleanDescription,
+      sellerPhone: cleanPhone,
+      imageUrl: cleanImageUrl,
+      sellerId: cleanSellerId,
+      sellerName: cleanSellerName,
+      sellerEmail: cleanSellerEmail,
       status: 'available',
       createdAt: serverTimestamp(),
     });
