@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Upload, CheckCircle2, AlertCircle, Lock, ArrowRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Upload, CheckCircle2, AlertCircle, Lock, ArrowRight, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createProductListing, uploadProductImage } from '../firebase/services';
 import type { AppRoute } from '../types/marketplace';
@@ -8,8 +8,35 @@ interface SellProductPageProps {
   onNavigate: (route: AppRoute, params?: Record<string, string>) => void;
 }
 
+const MAX_IMAGE_FILE_BYTES = 15 * 1024 * 1024;
+const IMAGE_EXTENSION_PATTERN = /\.(jpe?g|png|webp|gif|bmp)$/i;
+
+function formatListingError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : 'Unable to post product.';
+  try {
+    const parsed = JSON.parse(raw) as { error?: string };
+    const message = parsed.error || raw;
+    if (message.includes('Missing or insufficient permissions')) {
+      return 'Permission denied while saving your listing. Please confirm you are signed in and try again.';
+    }
+    if (message.includes('exceeds the maximum allowed size')) {
+      return 'Your selected photo is too large to save. Please try a smaller or cropped photo.';
+    }
+    if (message.toLowerCase().includes('quota exceeded')) {
+      return 'Daily database write quota has been reached. Please try again after quota resets.';
+    }
+    return message;
+  } catch {
+    if (raw.includes('Missing or insufficient permissions')) {
+      return 'Permission denied while saving your listing. Please confirm you are signed in and try again.';
+    }
+    return raw;
+  }
+}
+
 export function SellProductPage({ onNavigate }: SellProductPageProps) {
-  const { user, profile } = useAuth();
+  const { user, profile, authReady } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [productName, setProductName] = useState('');
   const [productCategory, setProductCategory] = useState('');
@@ -19,8 +46,10 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
 
-  const [submitting, setSubmitting] = useState(false);
+  const [submitStage, setSubmitStage] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string; createdId?: string } | null>(null);
+
+  const submitting = submitStage !== null;
 
   useEffect(() => {
     if (profile?.phone) {
@@ -28,26 +57,51 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
     }
   }, [profile]);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const clearSelectedImage = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setImageFile(null);
+    setPreviewUrl('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
-      setImageFile(null);
-      setPreviewUrl('');
+      clearSelectedImage();
       return;
     }
 
-    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+    const looksLikeImage =
+      file.type.startsWith('image/') || IMAGE_EXTENSION_PATTERN.test(file.name);
+
+    if (!looksLikeImage) {
+      clearSelectedImage();
       setFeedback({
         type: 'error',
-        text: 'Please select a valid image file not exceeding 5 MB.',
+        text: 'Please select a JPG, PNG, or WebP image file.',
+      });
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_FILE_BYTES) {
+      clearSelectedImage();
+      setFeedback({
+        type: 'error',
+        text: 'Photo exceeds 15 MB. Please choose a smaller photo.',
       });
       return;
     }
 
     setFeedback(null);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setImageFile(file);
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
+    setPreviewUrl(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -60,18 +114,26 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
     }
 
     const numericPrice = Number(productPrice);
-    if (!productName.trim() || !productCategory || !productDescription.trim() || !sellerPhone.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+    if (
+      !productName.trim() ||
+      !productCategory ||
+      !productDescription.trim() ||
+      !sellerPhone.trim() ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0
+    ) {
       setFeedback({ type: 'error', text: 'Please complete all required fields with a valid UGX price.' });
       return;
     }
 
-    setSubmitting(true);
     try {
       let imageUrl = '';
       if (imageFile) {
+        setSubmitStage('Optimizing photo...');
         imageUrl = await uploadProductImage(imageFile, user.uid);
       }
 
+      setSubmitStage('Publishing listing...');
       const id = await createProductListing({
         productName: productName.trim(),
         productCategory,
@@ -94,15 +156,14 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
       setProductCategory('');
       setProductPrice('');
       setProductDescription('');
-      setImageFile(null);
-      setPreviewUrl('');
+      clearSelectedImage();
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Unable to post product.',
+        text: formatListingError(err),
       });
     } finally {
-      setSubmitting(false);
+      setSubmitStage(null);
     }
   };
 
@@ -138,12 +199,12 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
         </button>
       </div>
 
-      {!user && (
+      {authReady && !user && (
         <div className="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-amber-400/35">
           <div className="flex items-center gap-3">
             <Lock className="w-5 h-5 text-amber-300 shrink-0" />
             <p className="text-sm text-emerald-50">
-              You must be logged in to publish a product listing to Firebase.
+              Sign in with your account to create and publish a product listing.
             </p>
           </div>
           <button
@@ -204,6 +265,7 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
                 id="sellName"
                 type="text"
                 required
+                maxLength={140}
                 value={productName}
                 onChange={(e) => setProductName(e.target.value)}
                 placeholder="e.g. HP EliteBook Laptop"
@@ -241,6 +303,7 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
                 id="sellPrice"
                 type="number"
                 min={1}
+                step="any"
                 required
                 value={productPrice}
                 onChange={(e) => setProductPrice(e.target.value)}
@@ -257,6 +320,7 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
                 id="sellPhone"
                 type="tel"
                 required
+                maxLength={30}
                 value={sellerPhone}
                 onChange={(e) => setSellerPhone(e.target.value)}
                 placeholder="e.g. 07XXXXXXXX"
@@ -266,13 +330,19 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="sellDescription" className="block text-xs font-medium text-emerald-100/80">
-              Product Description *
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="sellDescription" className="block text-xs font-medium text-emerald-100/80">
+                Product Description *
+              </label>
+              <span className="text-[11px] font-mono-tabular text-emerald-100/50">
+                {productDescription.length}/2000
+              </span>
+            </div>
             <textarea
               id="sellDescription"
               rows={4}
               required
+              maxLength={2000}
               value={productDescription}
               onChange={(e) => setProductDescription(e.target.value)}
               placeholder="Describe condition, specifications, and preferred campus pickup spot..."
@@ -281,9 +351,21 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="sellImage" className="block text-xs font-medium text-emerald-100/80">
-              Product Photograph (Max 5 MB)
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="sellImage" className="block text-xs font-medium text-emerald-100/80">
+                Product Photograph (Optional, Max 15 MB)
+              </label>
+              {imageFile && (
+                <button
+                  type="button"
+                  onClick={clearSelectedImage}
+                  className="text-xs text-red-300 hover:text-red-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Remove photo</span>
+                </button>
+              )}
+            </div>
             <label
               htmlFor="sellImage"
               className="glass-surface glass-surface-hover rounded-2xl p-6 border border-dashed border-white/25 flex flex-col sm:flex-row items-center gap-5 cursor-pointer"
@@ -299,18 +381,19 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
                   <Upload className="w-6 h-6" />
                 </div>
               )}
-              <div className="text-center sm:text-left space-y-1">
-                <p className="text-sm font-medium text-white">
+              <div className="text-center sm:text-left space-y-1 min-w-0">
+                <p className="text-sm font-medium text-white truncate">
                   {imageFile ? imageFile.name : 'Click to upload a clear photograph of your product'}
                 </p>
                 <p className="text-xs text-emerald-100/60">
-                  Supports JPG, PNG, WebP · Automatically optimized for instant campus browsing
+                  Supports JPG, PNG, WebP · Automatically compressed for fast campus upload
                 </p>
               </div>
               <input
+                ref={fileInputRef}
                 id="sellImage"
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/*"
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -319,10 +402,10 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
 
           <button
             type="submit"
-            disabled={submitting || !user}
+            disabled={submitting || !authReady || !user}
             className="w-full btn-primary-glass rounded-xl py-3.5 px-6 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>{submitting ? 'Publishing Product...' : 'Post Product'}</span>
+            <span>{submitStage || 'Post Product'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
@@ -330,3 +413,4 @@ export function SellProductPage({ onNavigate }: SellProductPageProps) {
     </div>
   );
 }
+

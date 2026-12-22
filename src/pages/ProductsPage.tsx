@@ -45,7 +45,18 @@ export function ProductsPage({
       const list = await fetchAvailableProducts();
       setProducts(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load marketplace products.');
+      const raw = err instanceof Error ? err.message : 'Unable to load marketplace products.';
+      let friendly = raw;
+      try {
+        const parsed = JSON.parse(raw) as { error?: string };
+        friendly = parsed.error || raw;
+      } catch {
+        // plain error string
+      }
+      if (friendly.includes('Missing or insufficient permissions')) {
+        friendly = 'Unable to load products right now due to database permissions. Please try again.';
+      }
+      setError(friendly);
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, ShoppingBag, MessageCircle, Minus, Plus, CheckCircle2, Phone } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowLeft, ShoppingBag, MessageCircle, Minus, Plus, CheckCircle2, Phone, RotateCw } from 'lucide-react';
 import { fetchProductById, formatTimestamp, formatUGX } from '../firebase/services';
 import { useCart } from '../context/CartContext';
 import { ProductVisual } from '../components/ProductVisual';
@@ -17,6 +18,17 @@ export function ProductDetailsPage({ productId, onNavigate }: ProductDetailsPage
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [spinAngle, setSpinAngle] = useState(0);
+  const lastSpinAtRef = useRef(0);
+  const prefersReduced = useReducedMotion();
+
+  const triggerSpin = (force = false) => {
+    if (prefersReduced) return;
+    const now = Date.now();
+    if (!force && now - lastSpinAtRef.current < 850) return;
+    lastSpinAtRef.current = now;
+    setSpinAngle((prev) => prev + 360);
+  };
 
   useEffect(() => {
     let active = true;
@@ -32,6 +44,10 @@ export function ProductDetailsPage({ productId, onNavigate }: ProductDetailsPage
         if (!active) return;
         if (!item) setError('This product listing could not be found.');
         setProduct(item);
+        if (item && !prefersReduced) {
+          setSpinAngle(360);
+          lastSpinAtRef.current = Date.now();
+        }
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Unable to load product.');
@@ -43,7 +59,7 @@ export function ProductDetailsPage({ productId, onNavigate }: ProductDetailsPage
     return () => {
       active = false;
     };
-  }, [productId]);
+  }, [productId, prefersReduced]);
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -112,14 +128,30 @@ export function ProductDetailsPage({ productId, onNavigate }: ProductDetailsPage
       </button>
 
       <div className="glass-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Image Gallery */}
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-white/10">
-          <ProductVisual
-            imageUrl={product.imageUrl}
-            name={product.productName}
-            category={product.productCategory}
-            className="w-full h-80 sm:h-[420px]"
-          />
+        {/* Left Image Gallery with 360° Spin */}
+        <div className="lg:col-span-6 space-y-2.5 perspective-1000">
+          <motion.button
+            type="button"
+            onClick={() => triggerSpin(true)}
+            onPointerEnter={(e: React.PointerEvent<HTMLButtonElement>) => {
+              if (e.pointerType !== 'touch') triggerSpin(false);
+            }}
+            animate={prefersReduced ? undefined : { rotateY: spinAngle }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            aria-label={`Rotate ${product.productName} 360 degrees`}
+            className="w-full block rounded-2xl overflow-hidden border border-white/15 hover:border-emerald-300/45 shadow-xl preserve-3d cursor-pointer"
+          >
+            <ProductVisual
+              imageUrl={product.imageUrl}
+              name={product.productName}
+              category={product.productCategory}
+              className="w-full h-80 sm:h-[420px]"
+            />
+          </motion.button>
+          <p className="text-xs text-emerald-200/70 flex items-center justify-center gap-1.5">
+            <RotateCw className="w-3.5 h-3.5" />
+            <span>Point at or click the product to rotate 360°</span>
+          </p>
         </div>
 
         {/* Right Contiguous Purchase Module */}
