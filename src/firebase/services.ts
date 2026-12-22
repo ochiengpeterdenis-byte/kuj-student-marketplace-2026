@@ -23,7 +23,8 @@ import {
   serverTimestamp,
   type DocumentData,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from './config';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { auth, db, storage, googleProvider, handleFirestoreError, OperationType } from './config';
 import type { Order, OrderItem, Product, ProductStatus, UserProfile, UserRole } from '../types/marketplace';
 
 // Normalize product document fields across both legacy and canonical schemas
@@ -290,10 +291,10 @@ export async function logoutUser(): Promise<void> {
 
 
 /* =========================================
-   IMAGE UPLOAD (CLOUDINARY + COMPRESSED FALLBACK)
+   IMAGE UPLOAD (FIREBASE STORAGE + COMPRESSED FALLBACK)
 ========================================= */
 
-let cloudinaryUnavailable = false;
+let storageUnavailable = false;
 const MAX_INLINE_IMAGE_CHARS = 350_000;
 
 async function loadImageElement(file: File): Promise<{ img: HTMLImageElement; cleanup: () => void }> {
@@ -369,34 +370,55 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export async function uploadProductImage(file: File, userId: string): Promise<string> {
-  void userId;
-
-  if (!cloudinaryUnavailable) {
-    const cloudName = 'r495vyyv';
-    const uploadPreset = 'kuj_product_images';
+  if (!storageUnavailable) {
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('upload_preset', uploadPreset);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60) || 'product.jpg';
+      const storageRef = ref(storage, `products/${userId}/${Date.now()}_${safeName}`);
+      const task = uploadBytesResumable(storageRef, file, {
+        contentType: file.type || 'image/jpeg',
+      });
 
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-        { method: 'POST', body: formData }
-      );
-      const result = await response.json().catch(() => ({}));
+      const downloadUrl = await new Promise<string>((resolve, reject) => {
+        let settled = false;
+        const timer = window.setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            try {
+              task.cancel();
+            } catch {
+              // ignore cancel error
+            }
+            reject(new Error('Storage upload timeout'));
+          }
+        }, 3000);
 
-      if (response.ok && typeof result?.secure_url === 'string' && result.secure_url) {
-        return result.secure_url;
-      }
+        task.on(
+          'state_changed',
+          null,
+          (error) => {
+            if (!settled) {
+              settled = true;
+              window.clearTimeout(timer);
+              reject(error);
+            }
+          },
+          async () => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timer);
+            try {
+              resolve(await getDownloadURL(storageRef));
+            } catch (err) {
+              reject(err);
+            }
+          }
+        );
+      });
 
-      cloudinaryUnavailable = true;
-      console.warn(
-        'Cloudinary upload rejected (check unsigned preset settings); using compressed image upload:',
-        result?.error?.message || response.status
-      );
-    } catch (err) {
-      cloudinaryUnavailable = true;
-      console.warn('Cloudinary unavailable; using compressed image upload:', err);
+      return downloadUrl;
+    } catch (storageError) {
+      storageUnavailable = true;
+      console.warn('Firebase Storage unavailable; saving compressed image directly to Firestore:', storageError);
     }
   }
 
